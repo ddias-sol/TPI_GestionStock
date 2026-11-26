@@ -25,6 +25,7 @@ import java.util.Locale;
 
 public class MainFrame extends JFrame implements StockObserver {
     private ArticuloDAO articuloDAO;
+    private PanelABMEntidades abm;
     private JTable tablaArticulos;
     private DefaultTableModel modelTabla;
     private TableRowSorter<DefaultTableModel> sorter;
@@ -59,6 +60,7 @@ public class MainFrame extends JFrame implements StockObserver {
         formatoMonedaARS = new DecimalFormat("$ #,##0.00", simbolosARS);
 
         articuloDAO = new ArticuloDAO();
+        abm = new PanelABMEntidades(this, articuloDAO, this::cargarArticulos);
         initUI();
         cargarArticulos();
     }
@@ -93,6 +95,9 @@ public class MainFrame extends JFrame implements StockObserver {
         tabbedPane.addTab("  [ INVENTARIO & STOCK ]  ", createStockPanel());
         tabbedPane.addTab("  [ REGISTRAR VENTA ]  ", createVentasPanel());
         tabbedPane.addTab("  [ ALERTAS OBSERVER ]  ", createAlertasPanel());
+        tabbedPane.addTab("  [ RUBROS ]  ", abm.crearPanelRubros());
+        tabbedPane.addTab("  [ PROVEEDORES ]  ", abm.crearPanelProveedores());
+        tabbedPane.addTab("  [ CLIENTES ]  ", abm.crearPanelClientes());
 
         add(tabbedPane, BorderLayout.CENTER);
     }
@@ -199,6 +204,28 @@ public class MainFrame extends JFrame implements StockObserver {
         JButton btnRefrescar = crearBoton("Actualizar Catálogo", Color.decode("#475569"));
         btnRefrescar.addActionListener(e -> cargarArticulos());
         panelBotones.add(btnRefrescar);
+        
+        JButton btnEditarArt = crearBoton("Editar Artículo", Color.decode("#0284C7"));
+        btnEditarArt.addActionListener(e -> {
+            Articulo sel = obtenerArticuloSeleccionado();
+            if (sel == null) {
+                JOptionPane.showMessageDialog(this, "Seleccioná un artículo de la tabla para editar.", "Atención", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            abm.editarArticulo(sel);
+        });
+        panelBotones.add(btnEditarArt);
+
+        JButton btnEliminarArt = crearBoton("Eliminar Artículo", Color.decode("#DC2626"));
+        btnEliminarArt.addActionListener(e -> {
+            Articulo sel = obtenerArticuloSeleccionado();
+            if (sel == null) {
+                JOptionPane.showMessageDialog(this, "Seleccioná un artículo de la tabla para eliminar.", "Atención", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            abm.eliminarArticulo(sel);
+        });
+        panelBotones.add(btnEliminarArt);
 
         panelPrincipal.add(panelBotones, BorderLayout.SOUTH);
         return panelPrincipal;
@@ -439,6 +466,16 @@ public class MainFrame extends JFrame implements StockObserver {
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Valores numéricos inválidos.");
         }
+    }
+    
+    private Articulo obtenerArticuloSeleccionado() {
+        int filaVista = tablaArticulos.getSelectedRow();
+        if (filaVista < 0) return null;
+        int filaModelo = sorter.convertRowIndexToModel(filaVista);
+        Object valorCodigo = modelTabla.getValueAt(filaModelo, 0);
+        if (valorCodigo == null) return null;
+        int codigo = Integer.parseInt(valorCodigo.toString());
+        return articuloDAO.buscarArticuloPorCodigo(codigo);
     }
 
     private void cargarArticulos() {
