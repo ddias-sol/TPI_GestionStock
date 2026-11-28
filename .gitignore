@@ -1,0 +1,7 @@
+target/
+data/
+facturas_pdf/
+*.mv.db
+*.trace.db
+.netbeans/
+nbproject/private/
