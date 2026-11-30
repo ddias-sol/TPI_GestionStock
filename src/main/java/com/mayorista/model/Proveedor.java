@@ -47,4 +47,9 @@ public class Proveedor {
     public void setDireccion(String direccion) { this.direccion = direccion; }
     public void setTelefono(String telefono) { this.telefono = telefono; }
     public void setEmail(String email) { this.email = email; }
+    
+    @Override
+    public String toString() {
+        return this.razonSocial;
+    }
 }
