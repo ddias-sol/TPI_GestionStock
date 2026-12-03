@@ -1,3 +1,4 @@
+```mermaid
 classDiagram
     direction TB
 
@@ -149,3 +150,4 @@ classDiagram
     ArticuloDAO ..> JPAUtil : utiliza
     FacturaDAO ..> JPAUtil : utiliza
     CompraProveedorDAO ..> JPAUtil : utiliza
+```
